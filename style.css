@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; }
+#map { position: absolute; inset: 0 0 0 360px; }
+#panel { position: absolute; top: 0; left: 0; bottom: 0; width: 360px; display: flex; flex-direction: column; background: #fff; border-right: 1px solid #d5dae0; z-index: 2; }
+body.collapsed #panel { display: none; }
+body.collapsed #map { left: 0; }
+#show { display: none; position: absolute; top: 10px; left: 10px; z-index: 3; }
+body.collapsed #show { display: block; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: #17324d; color: #fff; }
+header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header button { background: none; border: 0; color: #fff; font-size: 22px; cursor: pointer; }
+section { padding: 10px 12px; border-bottom: 1px solid #eef0f3; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+.row { display: flex; gap: 6px; }
+input[type=search], select { flex: 1; width: 100%; padding: 6px 8px; border: 1px solid #c3cad3; border-radius: 4px; font: inherit; }
+button { padding: 6px 10px; border: 1px solid #c3cad3; background: #f6f8fa; border-radius: 4px; cursor: pointer; font: inherit; }
+button:hover { background: #e9edf1; }
+#results { list-style: none; margin: 6px 0 0; padding: 0; max-height: 180px; overflow: auto; }
+#results li { padding: 4px 6px; cursor: pointer; border-radius: 3px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+#results li small { font-family: system-ui, sans-serif; color: #6b7785; }
+#results li:hover { background: #eaf2fb; }
+#results li.msg { cursor: default; font-family: inherit; color: #6b7785; }
+#layers-wrap { flex: 1; overflow: auto; border-bottom: 0; }
+.layers-head { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; position: sticky; top: -10px; background: #fff; padding: 4px 0; z-index: 1; }
+.layers-head span { font-weight: 600; }
+.layers-head input { flex: 1; }
+.layers-head button { padding: 4px 6px; font-size: 12px; }
+details { margin-left: 4px; }
+details > summary { cursor: pointer; padding: 3px 0; font-weight: 600; list-style: none; }
+details > summary::before { content: "▸ "; color: #6b7785; }
+details[open] > summary::before { content: "▾ "; }
+details details { margin-left: 14px; }
+details details > summary { font-weight: 500; }
+.lyr { margin-left: 18px; padding: 2px 0; }
+.lyr label { display: flex; gap: 6px; align-items: flex-start; font-weight: 400; margin: 0; cursor: pointer; }
+.lyr label input { margin-top: 2px; }
+.lyr .zoom { margin-left: auto; border: 0; background: none; color: #4a6fa5; padding: 0 2px; font-size: 12px; visibility: hidden; }
+.lyr.on .zoom { visibility: visible; }
+.sw { display: inline-block; width: 14px; height: 10px; border: 1px solid rgba(0,0,0,.35); flex: none; margin-top: 3px; }
+.sw.line { height: 3px; margin-top: 7px; border: 0; }
+.sw.point { width: 10px; border-radius: 50%; }
+.legend { margin: 3px 0 4px 24px; display: none; }
+.lyr.on .legend { display: block; }
+.legend div { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: #3e4c59; }
+.legend .opac { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b7785; margin-bottom: 2px; }
+.legend .opac input { width: 110px; }
+.hidden { display: none !important; }
+.maplibregl-popup-content { padding: 0; max-width: 360px; }
+.pop h3 { margin: 0; padding: 8px 28px 6px 10px; font-size: 13px; background: #17324d; color: #fff; border-radius: 3px 3px 0 0; }
+.pop .body { max-height: 300px; overflow: auto; }
+.pop table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.pop td { padding: 3px 8px; border-bottom: 1px solid #eef0f3; vertical-align: top; word-break: break-word; }
+.pop td:first-child { color: #6b7785; white-space: nowrap; }
+.pop .nav { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font-size: 12px; background: #f6f8fa; }
+.pop .nav button { padding: 2px 8px; }
+.maplibregl-popup-close-button { color: #fff; font-size: 18px; }
+@media (max-width: 700px) {
+  #panel { width: 100%; height: 50%; top: auto; bottom: 0; border-right: 0; border-top: 1px solid #d5dae0; }
+  #map { inset: 0 0 50% 0; }
+}
