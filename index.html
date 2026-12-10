@@ -21,6 +21,10 @@
   </div>
   <div class="tools">
     <button id="toggle" class="tb">☰ Capas</button>
+    <button class="tb" data-open-tool="load" title="Cargar shapefile, KML, GPX o GeoJSON">⇪ Cargar</button>
+    <button class="tb" data-open-tool="goto" title="Ubicar por coordenadas">⌖ Coordenadas</button>
+    <button class="tb" data-open-tool="measure" title="Medir distancias y áreas">📏 Medir</button>
+    <button class="tb" data-open-tool="swipe" title="Comparar capas con cortina">⇆ Comparar</button>
     <select id="basemap" title="Mapa base">
       <option value="carto">Mapa claro</option><option value="osm">Calles</option><option value="esri">Satélite</option><option value="none">Sin fondo</option>
     </select>
@@ -33,10 +37,44 @@
   </section>
 </aside>
 <div id="map"></div>
-<footer id="creditbar"><span>Elaborado por <strong>AFIL Proceso Urbanístico</strong></span><span>PBOT Municipio de Montenegro, Quindío · Contrato de consultoría CT-005-2025</span></footer>
+<div id="swipe-box"><div id="swipe-wrap"><div id="map2"></div></div><div id="swipe-divider" title="Arrastra para comparar"><span>⇆</span></div></div>
+<div id="tools">
+  <section class="tool-panel" data-tool="load">
+    <header>Cargar capas<button class="close" title="Cerrar">✕</button></header>
+    <label id="drop-zone"><input id="file-in" type="file" multiple accept=".zip,.shp,.dbf,.prj,.cpg,.shx,.geojson,.json,.kml,.gpx">
+      <b>Arrastra aquí</b> o haz clic para elegir archivos<br><small>Shapefile (.zip, o .shp + .dbf + .prj), GeoJSON, KML o GPX. Los archivos no salen de tu equipo.</small></label>
+    <ul id="user-list"></ul>
+  </section>
+  <section class="tool-panel" data-tool="goto">
+    <header>Ubicar por coordenadas<button class="close" title="Cerrar">✕</button></header>
+    <select id="goto-sys">
+      <option value="4326">Geográficas WGS84 / MAGNA (lat, lon)</option>
+      <option value="9377">MAGNA-SIRGAS Origen Nacional (EPSG:9377)</option>
+      <option value="3115">MAGNA-SIRGAS Colombia Oeste (EPSG:3115)</option>
+      <option value="3116">MAGNA-SIRGAS Colombia Bogotá (EPSG:3116)</option>
+    </select>
+    <input id="goto-a" placeholder="Latitud (4.5650 o 4°33'54&quot;N)"><input id="goto-b" placeholder="Longitud (-75.75 o 75°45'W)">
+    <div class="row"><button id="goto-go" class="primary">Ir</button><button id="goto-clear">Quitar marcador</button></div>
+  </section>
+  <section class="tool-panel" data-tool="measure">
+    <header>Medir<button class="close" title="Cerrar">✕</button></header>
+    <div class="row"><button data-measure="line">Distancia</button><button data-measure="area">Área</button><button id="measure-clear">Reiniciar</button></div>
+    <div id="measure-out">Elige distancia o área.</div>
+  </section>
+  <section class="tool-panel" data-tool="swipe">
+    <header>Comparar (cortina)<button class="close" title="Cerrar">✕</button></header>
+    <small>A la izquierda ves el mapa principal; a la derecha, la capa y el fondo que elijas. Arrastra la barra central.</small>
+    <label>Capa a la derecha<select id="swipe-layer"><option value="">(ninguna, solo fondo)</option></select></label>
+    <label>Fondo a la derecha<select id="swipe-base"><option value="esri">Satélite</option><option value="carto">Mapa claro</option><option value="osm">Calles</option></select></label>
+  </section>
+</div>
+<footer id="creditbar"><span>Elaborado por <strong>AFIL Proceso Urbanístico</strong></span><span id="cursor-xy"></span><span>PBOT Municipio de Montenegro, Quindío · Contrato de consultoría CT-005-2025</span></footer>
 <script>window.GEOVISOR = { keepTitle: true };</script>
 <script src="lib/maplibre-gl.js"></script>
 <script src="lib/pmtiles.js"></script>
+<script src="lib/proj4.js"></script>
+<script src="lib/shp.min.js"></script>
+<script src="lib/togeojson.umd.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
