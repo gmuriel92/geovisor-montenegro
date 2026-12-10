@@ -3,9 +3,14 @@
   const protocol = new pmtiles.Protocol();
   maplibregl.addProtocol('pmtiles', protocol.tile);
 
-  const cfg = await (await fetch('config.json')).json();
-  document.title = cfg.title;
-  document.getElementById('title').textContent = cfg.title;
+  // Opciones de la página (opcionales): window.GEOVISOR = { base: '../../', tabs: [...], mapControls: 'top-right' }
+  const OPT = window.GEOVISOR || {};
+  const BASE = OPT.base || '';
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+  const cfg = await (await fetch(BASE + 'config.json')).json();
+  document.title = OPT.title || cfg.title;
+  const $title = document.getElementById('title');
+  if ($title && !OPT.keepTitle) $title.textContent = cfg.title;
 
   const BASES = {
     carto: { tiles: ['a', 'b', 'c'].map(s => `https://${s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`), attribution: '© OpenStreetMap © CARTO' },
@@ -23,9 +28,10 @@
     style.layers.push({ id: s, type: 'background', layout: { visibility: 'none' }, paint: {} });
 
   const map = new maplibregl.Map({ container: 'map', style, bounds: cfg.bounds, fitBoundsOptions: { padding: 20 }, maxZoom: 20, attributionControl: { compact: true } });
-  map.addControl(new maplibregl.NavigationControl(), 'top-right');
+  map.addControl(new maplibregl.NavigationControl(), OPT.mapControls || 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
-  map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+  map.addControl(new maplibregl.FullscreenControl(), OPT.mapControls || 'top-right');
+  window._map = map;
   await new Promise(r => map.on('load', r));
 
   // ---------- capas ----------
@@ -47,7 +53,7 @@
     if (map.getLayer(l.id)) return;
     // varias capas del visor pueden compartir el mismo archivo con simbologías distintas
     const src = l.url;
-    if (!map.getSource(src)) map.addSource(src, { type: 'vector', url: 'pmtiles://' + new URL(l.url, location.href).href });
+    if (!map.getSource(src)) map.addSource(src, { type: 'vector', url: 'pmtiles://' + new URL(BASE + l.url, location.href).href });
     const c = colorExpr(l.style);
     const op = l.opacity ?? (l.geom === 'polygon' ? 0.55 : 1);
     if (l.geom === 'polygon') {
@@ -99,6 +105,7 @@
   }
   function groupNode(g, open) {
     const det = document.createElement('details');
+    if (g.key) det.dataset.key = g.key;
     if (open) det.open = true;
     det.innerHTML = `<summary>${esc(g.label)}</summary>`;
     g.groups.forEach(s => det.appendChild(groupNode(s, false)));
@@ -107,6 +114,31 @@
   }
   const tree = document.getElementById('tree');
   cfg.groups.forEach(g => tree.appendChild(groupNode(g, false)));
+
+  // pestañas opcionales en la barra superior: filtran los grupos del árbol
+  const $tabs = document.getElementById('tabs');
+  if ($tabs && OPT.tabs) {
+    const select = (t, btn) => {
+      $tabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+      tree.querySelectorAll(':scope > details').forEach(d => {
+        const show = !t.groups || t.groups.includes(d.dataset.key);
+        d.classList.toggle('tab-hidden', !show);
+        if (t.groups) d.open = show;
+      });
+      document.body.classList.remove('collapsed');
+      const $tt = document.getElementById('panel-title');
+      if ($tt) $tt.textContent = t.label;
+      map.resize();
+    };
+    OPT.tabs.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.textContent = t.label;
+      if (t.title) b.title = t.title;
+      b.addEventListener('click', () => select(t, b));
+      $tabs.appendChild(b);
+      if (i === 0) select(t, b);
+    });
+  }
 
   document.getElementById('filter').addEventListener('input', e => {
     const q = e.target.value.trim().toLowerCase();
@@ -117,12 +149,12 @@
       if (q) d.open = !!any;
     });
   });
-  document.getElementById('clear').addEventListener('click', () => ACTIVE.slice().forEach(id => setVisible(id, false)));
+  on('clear', 'click', () => ACTIVE.slice().forEach(id => setVisible(id, false)));
   document.getElementById('basemap').addEventListener('change', e => {
     for (const k of Object.keys(BASES)) map.setLayoutProperty('base-' + k, 'visibility', k === e.target.value ? 'visible' : 'none');
   });
-  document.getElementById('toggle').addEventListener('click', () => { document.body.classList.add('collapsed'); map.resize(); });
-  document.getElementById('show').addEventListener('click', () => { document.body.classList.remove('collapsed'); map.resize(); });
+  on('toggle', 'click', () => { document.body.classList.toggle('collapsed'); setTimeout(() => map.resize(), 250); });
+  on('show', 'click', () => { document.body.classList.remove('collapsed'); setTimeout(() => map.resize(), 250); });
 
   // estado en la URL (#capas=id1,id2)
   function saveState() { history.replaceState(null, '', ACTIVE.length ? '#capas=' + ACTIVE.join(',') : location.pathname + location.search); }
@@ -153,8 +185,20 @@
     return `<div class="pop"><h3>${esc(l.label)}</h3>${nav}<div class="body"><table>${rows || '<tr><td>Sin atributos</td></tr>'}</table></div></div>`;
   }
   const popup = new maplibregl.Popup({ maxWidth: '360px', closeOnClick: false });
+  const $info = document.getElementById('info');
   function showPopup(lngLat, items) {
     let i = 0;
+    if ($info) {
+      const body = $info.querySelector('.info-body') || $info;
+      const renderInfo = () => {
+        body.innerHTML = popupHTML(items, i);
+        body.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => { i = (i + (+b.dataset.d) + items.length) % items.length; renderInfo(); highlight(items[i]); }));
+      };
+      renderInfo();
+      document.body.classList.add('info-open');
+      highlight(items[0]);
+      return;
+    }
     const render = () => {
       popup.setLngLat(lngLat).setHTML(popupHTML(items, i)).addTo(map);
       popup.getElement().querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => { i = (i + (+b.dataset.d) + items.length) % items.length; render(); highlight(items[i]); }));
@@ -170,6 +214,7 @@
   map.addLayer({ id: 'hl-pt', type: 'circle', source: 'hl', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#00e5ff', 'circle-stroke-width': 3 } }, 'slot-top');
   function highlight(it) { map.getSource('hl').setData({ type: 'FeatureCollection', features: it && it.geometry ? [{ type: 'Feature', geometry: it.geometry, properties: {} }] : [] }); }
   popup.on('close', () => highlight(null));
+  on('info-close', 'click', () => { document.body.classList.remove('info-open'); highlight(null); });
 
   map.on('click', e => {
     const ids = ACTIVE.filter(id => map.getLayer(id));
@@ -184,7 +229,7 @@
     }
     // capas de arriba primero
     items.sort((a, b) => ACTIVE.indexOf(b.layerId) - ACTIVE.indexOf(a.layerId));
-    if (items.length) showPopup(e.lngLat, items); else popup.remove();
+    if (items.length) showPopup(e.lngLat, items); else { popup.remove(); if ($info) { document.body.classList.remove('info-open'); highlight(null); } }
   });
   map.on('mousemove', e => {
     const ids = ACTIVE.filter(id => map.getLayer(id));
@@ -196,7 +241,7 @@
   let loaded = null;
   function loadIndex() {
     if (!loaded) loaded = Promise.all((cfg.predial || []).map(async p => {
-      const rows = await (await fetch(p.index)).json();
+      const rows = await (await fetch(BASE + p.index)).json();
       rows.forEach(r => INDEX.push({ codes: r.slice(0, -1), bbox: r[r.length - 1], layer: p.id, field: p.fields }));
     }));
     return loaded;
@@ -229,6 +274,7 @@
   }
   async function goTo(r, code) {
     const l = LAYERS[r.layer];
+    $res.innerHTML = '';
     setVisible(l.id, true);
     // mostrar la capa en el árbol
     let row = document.querySelector(`.lyr[data-id="${l.id}"]`);

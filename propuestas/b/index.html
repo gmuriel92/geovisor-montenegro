@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geovisor PBOT Montenegro · Propuesta B</title>
+<link rel="stylesheet" href="../../lib/maplibre-gl.css">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="b.css">
+</head>
+<body>
+<nav id="topbar">
+  <div class="brand"><span class="b1">MONTENEGRO</span><span class="b2">PBOT · Geovisor</span></div>
+  <div id="tabs"></div>
+  <div id="search">
+    <input id="q" type="search" placeholder="N.º predial" autocomplete="off"><button id="go" title="Buscar">🔍</button>
+    <ul id="results"></ul>
+  </div>
+</nav>
+<aside id="panel">
+  <header><h2 id="panel-title">Capas</h2><button id="toggle" title="Ocultar">‹</button></header>
+  <section id="base"><select id="basemap"><option value="carto">Mapa base: claro</option><option value="osm">Mapa base: calles</option><option value="esri">Mapa base: satélite</option><option value="none">Sin mapa base</option></select></section>
+  <section id="layers-wrap">
+    <div class="layers-head"><input id="filter" type="search" placeholder="Filtrar capas…"><button id="clear">Apagar todas</button></div>
+    <div id="tree"></div>
+  </section>
+</aside>
+<button id="show">› Capas</button>
+<aside id="info"><header><span>Información</span><button id="info-close">×</button></header><div class="info-body"></div></aside>
+<div id="map"></div>
+<script>
+window.GEOVISOR = { base: '../../', keepTitle: true, tabs: [
+  { label: 'Formulación', groups: ['FORMULACION'], title: 'Propuesta de formulación del PBOT' },
+  { label: 'Síntesis', groups: ['SINTESIS'], title: 'Síntesis diagnóstica por ejes' },
+  { label: 'Diagnóstico', groups: ['AMBIENTAL', 'FUNCIONAL', 'ECONOMICA', 'SOCIO_CULTURAL', 'INSTITUCIONAL'] },
+  { label: 'Catastro', groups: ['Montenegro_01092026'] },
+  { label: 'Cartografía base', groups: ['Cartografia_basica'] },
+  { label: 'Todas' }
+] };
+</script>
+<script src="../../lib/maplibre-gl.js"></script>
+<script src="../../lib/pmtiles.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geovisor PBOT Montenegro · Propuesta C</title>
+<link rel="stylesheet" href="../../lib/maplibre-gl.css">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="c.css">
+</head>
+<body class="collapsed">
+<nav id="topbar">
+  <button id="toggle" class="tb">☰ Capas</button>
+  <div class="brand"><span class="t1">Montenegro</span><span class="sep">|</span><span class="t2">Plan Básico de Ordenamiento Territorial</span></div>
+  <div id="search">
+    <input id="q" type="search" placeholder="Buscar predio (número predial)" autocomplete="off"><button id="go">Ir</button>
+    <ul id="results"></ul>
+  </div>
+  <select id="basemap" class="tb"><option value="carto">Claro</option><option value="osm">Calles</option><option value="esri">Satélite</option><option value="none">Sin fondo</option></select>
+</nav>
+<aside id="panel">
+  <section id="layers-wrap">
+    <div class="layers-head"><span>Capas temáticas</span><input id="filter" type="search" placeholder="Filtrar…"><button id="clear">Apagar</button></div>
+    <div id="tree"></div>
+  </section>
+</aside>
+<aside id="info"><header><span>Detalle</span><button id="info-close">×</button></header><div class="info-body"></div></aside>
+<div id="map"></div>
+<script>window.GEOVISOR = { base: '../../', keepTitle: true, mapControls: 'top-right' };</script>
+<script src="../../lib/maplibre-gl.js"></script>
+<script src="../../lib/pmtiles.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>

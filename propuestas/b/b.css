@@ -1,0 +1,28 @@
+:root { --main: #0f3d56; --accent: #5aa469; --bar: 54px; }
+#topbar { position: absolute; top: 0; left: 0; right: 0; height: var(--bar); display: flex; align-items: stretch; background: #fff; z-index: 5; border-bottom: 4px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.brand { display: flex; flex-direction: column; justify-content: center; padding: 0 18px; background: var(--main); color: #fff; min-width: 190px; }
+.b1 { font-weight: 800; letter-spacing: 2px; font-size: 15px; }
+.b2 { font-size: 11px; opacity: .85; }
+#tabs { display: flex; align-items: stretch; overflow-x: auto; }
+#tabs button { border: 0; border-radius: 0; background: none; padding: 0 16px; font-weight: 600; color: #3e4c59; border-bottom: 4px solid transparent; margin-bottom: -4px; white-space: nowrap; }
+#tabs button:hover { background: #f1f6f9; }
+#tabs button.active { color: var(--main); border-bottom-color: var(--main); }
+#search { position: relative; margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 0 12px; border: 0; width: 330px; }
+#search input { padding: 7px 10px; }
+#results { position: absolute; top: 46px; left: 12px; right: 12px; background: #fff; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.2); margin: 0; }
+#results:empty { display: none; }
+#panel { top: var(--bar); width: 320px; }
+#panel header { background: #fff; color: var(--main); border-bottom: 1px solid #e3e8ec; }
+#panel header button { color: var(--main); }
+#panel-title { margin: 0; font-size: 15px; }
+#map { top: var(--bar); left: 320px; }
+#show { top: calc(var(--bar) + 10px); }
+details.tab-hidden { display: none; }
+details > summary { color: var(--main); }
+#info { position: absolute; top: var(--bar); right: 0; bottom: 0; width: 340px; background: #fff; z-index: 3; border-left: 1px solid #d5dae0; transform: translateX(100%); transition: transform .25s; display: flex; flex-direction: column; }
+body.info-open #info { transform: none; }
+#info header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--main); color: #fff; font-weight: 600; }
+#info header button { background: none; border: 0; color: #fff; font-size: 20px; }
+.info-body { overflow: auto; flex: 1; }
+.info-body .pop h3 { background: #eef4f7; color: var(--main); border-radius: 0; }
+.info-body .pop .body { max-height: none; }

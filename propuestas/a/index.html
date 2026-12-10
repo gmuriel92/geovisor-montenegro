@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geovisor PBOT Montenegro · Propuesta A</title>
+<link rel="stylesheet" href="../../lib/maplibre-gl.css">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="a.css">
+</head>
+<body>
+<nav id="topbar">
+  <div class="brand">
+    <div class="emblem">M</div>
+    <div><div class="t1">PBOT Montenegro</div><div class="t2">Geovisor · Plan Básico de Ordenamiento Territorial</div></div>
+  </div>
+  <div id="search">
+    <input id="q" type="search" placeholder="Buscar predio por número predial…" autocomplete="off"><button id="go" title="Buscar">Buscar</button>
+    <ul id="results"></ul>
+  </div>
+  <div class="tools">
+    <button id="toggle" class="tb">☰ Capas</button>
+    <select id="basemap" title="Mapa base">
+      <option value="carto">Mapa claro</option><option value="osm">Calles</option><option value="esri">Satélite</option><option value="none">Sin fondo</option>
+    </select>
+  </div>
+</nav>
+<aside id="panel">
+  <section id="layers-wrap">
+    <div class="layers-head"><span>Capas</span><input id="filter" type="search" placeholder="Filtrar…"><button id="clear">Apagar</button></div>
+    <div id="tree"></div>
+  </section>
+  <footer class="credit">Contrato CT-005-2025 · Propuesta de formulación</footer>
+</aside>
+<div id="map"></div>
+<script>window.GEOVISOR = { base: '../../', keepTitle: true };</script>
+<script src="../../lib/maplibre-gl.js"></script>
+<script src="../../lib/pmtiles.js"></script>
+<script src="../../app.js"></script>
+</body>
+</html>
