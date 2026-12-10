@@ -44,17 +44,19 @@
   }
 
   function ensureLayer(l) {
-    if (map.getSource(l.id)) return;
-    map.addSource(l.id, { type: 'vector', url: 'pmtiles://' + new URL(l.url, location.href).href, promoteId: undefined });
+    if (map.getLayer(l.id)) return;
+    // varias capas del visor pueden compartir el mismo archivo con simbologías distintas
+    const src = l.url;
+    if (!map.getSource(src)) map.addSource(src, { type: 'vector', url: 'pmtiles://' + new URL(l.url, location.href).href });
     const c = colorExpr(l.style);
     const op = l.opacity ?? (l.geom === 'polygon' ? 0.55 : 1);
     if (l.geom === 'polygon') {
-      map.addLayer({ id: l.id, type: 'fill', source: l.id, 'source-layer': 'l', paint: { 'fill-color': c, 'fill-opacity': op } }, 'slot-polygon');
-      map.addLayer({ id: l.id + '__o', type: 'line', source: l.id, 'source-layer': 'l', paint: { 'line-color': l.style.type === 'categorized' ? '#555' : c, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.3, 16, 1], 'line-opacity': Math.min(1, op + 0.3) } }, 'slot-polygon');
+      map.addLayer({ id: l.id, type: 'fill', source: src, 'source-layer': 'l', paint: { 'fill-color': c, 'fill-opacity': op } }, 'slot-polygon');
+      map.addLayer({ id: l.id + '__o', type: 'line', source: src, 'source-layer': 'l', paint: { 'line-color': l.style.type === 'categorized' ? '#555' : c, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.3, 16, 1], 'line-opacity': Math.min(1, op + 0.3) } }, 'slot-polygon');
     } else if (l.geom === 'line') {
-      map.addLayer({ id: l.id, type: 'line', source: l.id, 'source-layer': 'l', paint: { 'line-color': c, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2.5], 'line-opacity': op } }, 'slot-line');
+      map.addLayer({ id: l.id, type: 'line', source: src, 'source-layer': 'l', paint: { 'line-color': c, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2.5], 'line-opacity': op } }, 'slot-line');
     } else {
-      map.addLayer({ id: l.id, type: 'circle', source: l.id, 'source-layer': 'l', paint: { 'circle-color': c, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 16, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1, 'circle-opacity': op } }, 'slot-point');
+      map.addLayer({ id: l.id, type: 'circle', source: src, 'source-layer': 'l', paint: { 'circle-color': c, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 16, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1, 'circle-opacity': op } }, 'slot-point');
     }
   }
   function subIds(l) { return l.geom === 'polygon' ? [l.id, l.id + '__o'] : [l.id]; }
@@ -235,7 +237,7 @@
     map.fitBounds([[x0, y0], [x1, y1]], { padding: 80, maxZoom: 18, duration: 800 });
     const center = [(x0 + x1) / 2, (y0 + y1) / 2];
     const find = () => {
-      const fs = map.querySourceFeatures(l.id, { sourceLayer: 'l' }).filter(f => r.field.some(k => String(f.properties[k]) === code));
+      const fs = map.querySourceFeatures(l.url, { sourceLayer: 'l' }).filter(f => r.field.some(k => String(f.properties[k]) === code));
       if (!fs.length) return false;
       // unir fragmentos de teselas
       const polys = [];
@@ -244,9 +246,10 @@
       showPopup(center, [{ layerId: l.id, props: fs[0].properties, geometry }]);
       return true;
     };
-    let tries = 0;
-    const onIdle = () => { if (find() || ++tries > 3) map.off('idle', onIdle); };
-    map.on('idle', onIdle);
+    // reintenta hasta que las teselas del predio estén cargadas (máx. 15 s)
+    const t0 = Date.now();
+    const tick = () => { if (map.isMoving() || !find()) { if (Date.now() - t0 < 15000) setTimeout(tick, 300); } };
+    map.once('moveend', tick);
   }
   document.getElementById('go').addEventListener('click', search);
   $q.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
