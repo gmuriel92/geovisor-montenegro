@@ -71,3 +71,4 @@ body.swipe-on #swipe-box { display: block; }
 .opac { font-size: 11px; color: #666; display: flex; align-items: center; gap: 6px; }
 .opac input { flex: 1; }
 @media (max-width: 800px) { #tools { right: 8px; left: 8px; width: auto; } #swipe-box { left: 0; } }
+.sw.icon { border: 0 !important; background: none !important; object-fit: contain; margin-top: 0; }

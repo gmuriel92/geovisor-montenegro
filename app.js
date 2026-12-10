@@ -33,6 +33,7 @@
       style.layers.push({ id: 'base-' + k, type: 'raster', source: 'base-' + k, layout: { visibility: k === active ? 'visible' : 'none' } });
     }
     style.layers.push({ id: 'slot-top', type: 'background', layout: { visibility: 'none' }, paint: {} });
+    if (cfg.sprite) style.sprite = new URL(BASE + cfg.sprite, location.href).href;
     return style;
   }
   const map = new maplibregl.Map({ container: 'map', style: baseStyle('carto'), bounds: cfg.bounds, fitBoundsOptions: { padding: 20 }, maxZoom: 20, attributionControl: { compact: true } });
@@ -156,12 +157,16 @@
       }
       if (!ids.length) add('', { type: 'line', paint: { 'line-color': '#0070c0', 'line-width': 1.2 } });
     } else {
-      add('', { type: 'circle', paint: {
+      const withIcon = syms.filter(s => s.icon).length;
+      if (withIcon < syms.length) add('', { type: 'circle', paint: {
         'circle-color': classExpr(st, s => s.marker ? s.marker.color : (s.fill || null), '#0070c0'),
-        'circle-radius': classExpr(st, s => s.marker ? Math.max(2.5, s.marker.size / 2) : null, 4),
+        'circle-radius': classExpr(st, s => s.icon ? 0 : (s.marker ? Math.max(2.5, s.marker.size / 2) : null), 4),
         'circle-stroke-color': classExpr(st, s => s.marker ? s.marker.stroke : null, '#ffffff'),
-        'circle-stroke-width': classExpr(st, s => s.marker ? s.marker.strokeWidth : null, 1),
+        'circle-stroke-width': classExpr(st, s => s.icon ? 0 : (s.marker ? s.marker.strokeWidth : null), 1),
         'circle-opacity': op, 'circle-stroke-opacity': op } });
+      if (withIcon) add('__i', { type: 'symbol',
+        layout: { visibility: 'visible', 'icon-image': classExpr(st, s => s.icon || null, ''), 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+        paint: { 'icon-opacity': op } });
     }
     l._ids = ids;
     l._added.add(m);
@@ -181,7 +186,7 @@
     l.opacity = v;
     for (const id of subIds(l)) {
       const lyr = map.getLayer(id); if (!lyr) continue;
-      const p = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity' }[lyr.type];
+      const p = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity', symbol: 'icon-opacity' }[lyr.type];
       map.setPaintProperty(id, p, v);
       if (lyr.type === 'circle') map.setPaintProperty(id, 'circle-stroke-opacity', v);
     }
@@ -190,6 +195,10 @@
   // ---------- leyenda / árbol ----------
   function swatch(geom, sym) {
     sym = sym || {};
+    if (sym.icon) {
+      const [w, h] = sym.iconSize || [14, 14], k = Math.min(1, 18 / Math.max(w, h));
+      return `<img class="sw icon" src="${BASE}img/sym/${esc(sym.icon)}.png" style="width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px" alt="">`;
+    }
     if (geom === 'point') {
       const mk = sym.marker || { color: sym.fill || '#0070c0', stroke: '#fff', strokeWidth: 1, size: 8 };
       const d = Math.min(14, Math.max(7, mk.size));
@@ -212,7 +221,7 @@
     let html = `<div class="opac">Opacidad <input type="range" min="0" max="1" step="0.05" value="${l.opacity ?? 1}"></div>`;
     if (st.kind !== 'single' || (st.classes[0] && st.classes[0].label)) {
       html += st.classes.map(c => `<div>${swatch(l.geom, c.sym)}<span>${esc(c.label)}</span></div>`).join('');
-      if (st.default) html += `<div>${swatch(l.geom, st.default.sym)}<span>${esc(st.default.label)}</span></div>`;
+      if (st.default) html += `<div>${swatch(l.geom, st.default.sym)}<span>${esc(/^<all other values>$/i.test(st.default.label) ? 'Otros valores' : st.default.label)}</span></div>`;
     }
     return html;
   }
@@ -326,7 +335,7 @@
 
   let TOOL = null; // herramienta activa (medir) bloquea la consulta
   const queryIds = () => ACTIVE.flatMap(id => subIds(LAYERS[id])).concat(USER.flatMap(u => u.ids)).filter(id => map.getLayer(id));
-  const idToLayer = sub => sub.replace(/__(o2|o|h|c)$/, '');
+  const idToLayer = sub => sub.replace(/__(o2|o|h|c|i)$/, '');
   map.on('click', e => {
     if (TOOL) return;
     const ids = queryIds();
