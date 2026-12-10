@@ -26,7 +26,7 @@
     <button class="tb" data-open-tool="measure" title="Medir distancias y áreas">📏 Medir</button>
     <button class="tb" data-open-tool="swipe" title="Comparar capas con cortina">⇆ Comparar</button>
     <select id="basemap" title="Mapa base">
-      <option value="carto">Mapa claro</option><option value="osm">Calles</option><option value="esri">Satélite</option><option value="none">Sin fondo</option>
+      <option value="osm" selected>Calles</option><option value="carto">Mapa claro</option><option value="esri">Satélite</option><option value="none">Sin fondo</option>
     </select>
   </div>
 </nav>
@@ -65,7 +65,7 @@
     <header>Comparar (cortina)<button class="close" title="Cerrar">✕</button></header>
     <small>A la izquierda ves el mapa principal; a la derecha, la capa y el fondo que elijas. Arrastra la barra central.</small>
     <label>Capa a la derecha<select id="swipe-layer"><option value="">(ninguna, solo fondo)</option></select></label>
-    <label>Fondo a la derecha<select id="swipe-base"><option value="esri">Satélite</option><option value="carto">Mapa claro</option><option value="osm">Calles</option></select></label>
+    <label>Fondo a la derecha<select id="swipe-base"><option value="esri">Satélite</option><option value="osm" selected>Calles</option><option value="carto">Mapa claro</option></select></label>
   </section>
 </div>
 <footer id="creditbar"><span>Elaborado por <strong>AFIL Proceso Urbanístico</strong></span><span id="cursor-xy"></span><span>PBOT Municipio de Montenegro, Quindío · Contrato de consultoría CT-005-2025</span></footer>

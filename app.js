@@ -36,7 +36,7 @@
     if (cfg.sprite) style.sprite = new URL(BASE + cfg.sprite, location.href).href;
     return style;
   }
-  const map = new maplibregl.Map({ container: 'map', style: baseStyle('carto'), bounds: cfg.bounds, fitBoundsOptions: { padding: 20 }, maxZoom: 20, attributionControl: { compact: true } });
+  const map = new maplibregl.Map({ container: 'map', style: baseStyle('osm'), bounds: cfg.bounds, fitBoundsOptions: { padding: 20 }, maxZoom: 20, attributionControl: { compact: true } });
   map.addControl(new maplibregl.NavigationControl(), OPT.mapControls || 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
   map.addControl(new maplibregl.FullscreenControl(), OPT.mapControls || 'top-right');
